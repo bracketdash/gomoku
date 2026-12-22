@@ -35,6 +35,26 @@ function matchVariant(minnie) {
   if (minnie.initialState.exact !== state.exact) minnie.initialState = G.initialState(state.exact);
 }
 
+/* ---------- the keyboard's place ---------- */
+
+// A point can't hold the keyboard's focus while it's disabled (once played, or on MinnieMax's
+// turn), so the last one used with the keyboard is remembered, and gets the focus back.
+let keyboardAt = null;
+boardEl.addEventListener("keydown", (e) => { keyboardAt = e.target; });
+document.addEventListener("focusin", (e) => { if (keyboardAt) keyboardAt = boardEl.contains(e.target) ? e.target : null; });
+document.addEventListener("pointerdown", () => { keyboardAt = null; });
+
+/** If the focus was lost from the board, give it to the nearest point that can take it. */
+function keepKeyboardPlace(els, cols) {
+  const at = els.indexOf(keyboardAt);
+  const now = document.activeElement;
+  if (at < 0 || (now && now !== document.body && !now.disabled)) return;
+  const far = (i) => Math.hypot(Math.floor(i / cols) - Math.floor(at / cols), (i % cols) - (at % cols));
+  let to = -1;
+  els.forEach((el, i) => { if (!el.disabled && el.tabIndex >= 0 && (to < 0 || far(i) < far(to))) to = i; });
+  if (to >= 0) els[to].focus({ preventScroll: true });
+}
+
 /* ---------- drawing ---------- */
 
 /** 15 × 15 points: each a button with its bit of the lines drawn behind it. */
@@ -50,7 +70,6 @@ function buildBoard() {
     if (c === G.N - 1) el.classList.add("right");
     if (STARS.has(i)) el.classList.add("star");
     el.dataset.i = i;
-    el.setAttribute("role", "gridcell");
     el.innerHTML = '<span class="ps-dot"></span>';
     boardEl.appendChild(el);
     return el;
@@ -106,6 +125,7 @@ function render(minnie) {
   editEl.disabled = aiTurn;
   editEl.classList.toggle("ps-btn--primary", !!editing);
   clearEl.hidden = !editing;
+  keepKeyboardPlace(cells, G.N);
 }
 
 function hintText(player, over, playing, aiTurn) {
@@ -121,7 +141,7 @@ function hintText(player, over, playing, aiTurn) {
   const mine = Math.ceil(plies / 2);
   if (kind === "win") return mine === 1 ? `${me} wins with the ringed point.` : `Best move: the ringed point. ${me} can force a win in ${mine} moves.`;
   if (kind === "lose") return `${them} can force a win from here. The ringed point holds out longest.`;
-  return `Best move, looking ${scores[0].depth} moves ahead: the ringed point.`;
+  return `Best move, looking ${scores[0].depth === 1 ? "1 move" : `${scores[0].depth} moves`} ahead: the ringed point.`;
 }
 
 /* ---------- thinking ---------- */
@@ -174,11 +194,10 @@ function startEditing(minnie) {
 
 function stopEditing(minnie) {
   const { b, player } = editing;
-  const { state, player: was } = current(minnie);
+  const { state } = current(minnie);
   editing = null;
   if (b !== state.b) minnie.pushState(G.stateFor(b, state.exact), player);
-  else if (player !== was) minnie.replaceState(state, player);
-  else think(minnie);
+  else minnie.replaceState(state, player); // maybe a new turn; either way the game carries on
 }
 
 /** Arrow keys move between points, skipping taken ones. */
@@ -200,7 +219,8 @@ new MinnieMax({
   getMoves: ({ state, player }) => G.getMoves(state, player),
   getNextState: ({ state, player, move }) => G.getNextState(state, player, move),
   getStateScore: ({ state, player, movesRemaining }) => G.getStateScore(state, player, movesRemaining),
-  isGameOver: ({ state }) => G.isOver(state),
+  // While the board is being edited the game waits, so MinnieMax doesn't move and drop the edit.
+  isGameOver: ({ state }) => !!editing || G.isOver(state),
   getStateKey: ({ state, player }) => state.b + player,
   isValidState: ({ state }) => {
     const ok = G.normalize(state);

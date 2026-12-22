@@ -11,7 +11,7 @@
 
 The board has 15 × 15 points, so a player has up to 225 places to go: far too many to look at each one several moves deep. So [MinnieMax](https://github.com/bracketdash/minnie-max) only looks at empty points within two of a stone, and only the dozen most promising of those, judged by every run of five points through them that either player could still fill. A point that wins, or stops a win, is always looked at, however many there are.
 
-MinnieMax assumes both players play their best. It gets about 1 second to think over a suggestion; when it plays a side, Low, Mid or High gives it about half a second, 1 second or 4.6 seconds. That's usually 5 or 6 moves ahead: enough to see fours, open threes and most double threats coming. Beyond that it judges a board by the runs of five each player could still fill, by how many of their stones are already in each.
+MinnieMax assumes both players play their best. It gets about 1 second to think over a suggestion; when it plays a side, Low, Mid or High gives it about half a second, 1 second or 4.6 seconds. That's usually 4 to 6 moves ahead: enough to see fours, open threes and most double threats coming. Beyond that it judges a board by the runs of five each player could still fill, by how many of their stones are already in each.
 
 ## Built with
 

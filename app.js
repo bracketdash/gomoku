@@ -8,6 +8,7 @@ const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
 const hintEl = document.getElementById("hint");
 const exactEl = document.getElementById("exact");
+const undoEl = document.getElementById("undo");
 const turnEl = document.getElementById("switch-turn");
 const editEl = document.getElementById("edit");
 const clearEl = document.getElementById("clear");
@@ -97,6 +98,7 @@ function render(minnie) {
 
   hintEl.textContent = hintText(minnie, player, over, !minnie.shouldShowBestMove(), aiTurn);
   exactEl.checked = state.exact;
+  undoEl.disabled = !minnie.canUndo();
   turnEl.textContent = G.NAMES[G.symbolOf(G.other(player))] + "'s turn instead";
   turnEl.disabled = aiTurn;
   editEl.textContent = minnie.editing ? "Done" : "Edit board";
@@ -186,6 +188,7 @@ new MinnieMax({
       play(minnie, i);
     });
     exactEl.addEventListener("change", () => setRule(minnie, exactEl.checked));
+    undoEl.addEventListener("click", () => minnie.undo());
     turnEl.addEventListener("click", () => minnie.switchTurn());
     editEl.addEventListener("click", () => (minnie.editing ? stopEditing(minnie) : minnie.startEditing()));
     clearEl.addEventListener("click", () => {

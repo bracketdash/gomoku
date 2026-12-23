@@ -4,7 +4,7 @@
 2. Play the game as normal: tap a point to place a stone there. Black goes first. The last stone played has a small mark.
 3. See the best next move: it's the ringed point. The hint says how the game will go: a forced win (and how soon), or the move that holds out longest when the other player has one.
 4. Five or more in a row wins (freestyle). Turn on *Only exactly five wins* to play standard Gomoku, where six or more doesn't count; switching starts a new game, and Undo brings the old one back.
-5. To match a game already in progress, tap Edit board, tap points to change them (black, white, empty), then tap Done. Switch whose turn it is at any time and undo moves.
+5. To match a game already in progress, tap Edit board, tap points to change them (black, white, empty), then tap Done. Switch whose turn it is at any time and undo moves (on a phone, with the arrow beside whose turn it is).
 6. Or play against MinnieMax: the control bar has a row for each player: P1 for Black (who moves first) and P2 for White. Choose Low, Mid or High in one row and MinnieMax plays that side by itself, thinking that hard; Manual, the default, is you. *Highlight best move*, under the rows, shows you the best move on your turns; untick it to play on your own. Choose an effort in both rows to watch MinnieMax play itself.
 
 ## How it works

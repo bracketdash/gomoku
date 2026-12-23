@@ -118,8 +118,8 @@ function hintText(minnie, player, over, playing, aiTurn) {
   const them = G.NAMES[G.symbolOf(G.other(player))];
   const { outcome, moves } = MinnieMax.readScore(scores[0], G.WIN);
   const mine = Math.ceil(moves / 2);
-  if (outcome === "win") return mine === 1 ? `${me} wins with the ringed point.` : `Best move: the ringed point. ${me} can force a win in ${mine} moves.`;
-  if (outcome === "lose") return `${them} can force a win from here. The ringed point holds out longest.`;
+  if (outcome === "win") return mine === 1 ? `${me} wins with the ringed point.` : `Best move: the ringed point. ${me} should win in ${mine} moves.`;
+  if (outcome === "lose") return `${them} should win from here. Best try: the ringed point.`;
   return `Best move, looking ${scores[0].depth === 1 ? "1 move" : `${scores[0].depth} moves`} ahead: the ringed point.`;
 }
 

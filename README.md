@@ -1,4 +1,4 @@
-# Gomoku Helper
+# Gomoku
 
 1. Go here: https://bracketdash.github.io/gomoku/
 2. Play the game as normal: tap a point to place a stone there. Black goes first. The last stone played has a small mark.

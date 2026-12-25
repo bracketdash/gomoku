@@ -1,5 +1,5 @@
 const G = window.Gomoku;
-const STORAGE_KEY = "gomokuhelper";
+const STORAGE_KEY = "gomoku";
 const NEXT_STONE = { ".": "x", x: "o", o: "." };
 const COLOR_CLASS = { x: "black", o: "ps-dot--light" }; // the plain .ps-dot is already the dark piece color
 const STARS = new Set([[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]].map(([r, c]) => r * G.N + c));

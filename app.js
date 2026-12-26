@@ -13,6 +13,7 @@ const turnEl = document.getElementById("switch-turn");
 const editEl = document.getElementById("edit");
 const clearEl = document.getElementById("clear");
 
+let tools = null;    // the buttons beside the board
 let scores = null;   // the moves it looked at, with their scores, best first
 let cells = [];
 
@@ -98,13 +99,7 @@ function render(minnie) {
 
   hintEl.textContent = hintText(minnie, player, over, !minnie.shouldShowBestMove(), aiTurn);
   exactEl.checked = state.exact;
-  undoEl.disabled = !minnie.canUndo();
-  turnEl.textContent = G.NAMES[G.symbolOf(G.other(player))] + "'s turn instead";
-  turnEl.disabled = aiTurn;
-  editEl.textContent = minnie.editing ? "Done" : "Edit board";
-  editEl.disabled = aiTurn;
-  editEl.classList.toggle("ps-btn--primary", !!minnie.editing);
-  clearEl.hidden = !minnie.editing;
+  tools?.show();
   keys.keep();
 }
 
@@ -126,10 +121,7 @@ function hintText(minnie, player, over, playing, aiTurn) {
 /* ---------- thinking ---------- */
 
 function think(minnie) {
-  scores = null;
-  render(minnie);
-  minnie.getSuggestions().then((moves) => {
-    if (!moves) return; // nothing to show, or the board has changed since
+  minnie.suggest((moves) => { // at once with none, then again with some to show
     scores = moves;
     render(minnie);
   });
@@ -188,13 +180,12 @@ new MinnieMax({
       play(minnie, i);
     });
     exactEl.addEventListener("change", () => setRule(minnie, exactEl.checked));
-    undoEl.addEventListener("click", () => minnie.undo());
-    turnEl.addEventListener("click", () => minnie.switchTurn());
-    editEl.addEventListener("click", () => (minnie.editing ? stopEditing(minnie) : minnie.startEditing()));
-    clearEl.addEventListener("click", () => {
-      if (!minnie.editing) return;
-      minnie.editing.state.b = ".".repeat(G.SIZE);
-      render(minnie);
+    tools = MinnieMax.bindTools(minnie, {
+      undo: undoEl, turn: turnEl, edit: editEl, clear: clearEl,
+      turnText: (player) => G.NAMES[G.symbolOf(player)] + "'s turn instead",
+      onDone: () => stopEditing(minnie),
+      onClear: () => { minnie.editing.state.b = ".".repeat(G.SIZE); },
+      onDraft: () => render(minnie),
     });
     window.GomokuApp = {
       minnie, play, setRule,
